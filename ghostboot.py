@@ -300,7 +300,7 @@ class FakeNet:
             base = os.path.join(self.dir, "certs", str(len(self.contexts)))
             is_ip = re.fullmatch(r"[\d.]+", name)
             with open(base + ".ext", "w") as f:
-                f.write(f"subjectAltName={'IP' if is_ip else 'DNS'}:{name}\n")
+                f.write(f"subjectAltName={'IP' if is_ip else 'DNS'}:{name}\nauthorityKeyIdentifier=keyid\nsubjectKeyIdentifier=hash\n")
             ca = os.path.join(self.dir, "ca")
             sh("openssl", "req", "-new", "-key", ca + "-leaf.key", "-subj", "/CN=ghostboot-leaf",
                "-out", base + ".csr")
@@ -620,7 +620,8 @@ table ip fake {{
 def make_ca(d):
     ca = os.path.join(d, "ca")
     sh("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
-       "-keyout", ca + ".key", "-out", ca + ".crt", "-days", "2", "-subj", "/CN=ghostboot throwaway CA")
+       "-keyout", ca + ".key", "-out", ca + ".crt", "-days", "2", "-subj", "/CN=ghostboot throwaway CA",
+       "-addext", "keyUsage=critical,keyCertSign,cRLSign")  # Python 3.13 refuses a CA without it
     sh("openssl", "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", ca + "-leaf.key")
 
 

@@ -1,5 +1,6 @@
 # Runs INSIDE the clone and tries to misuse the image gate:
 #   python3 -I ghostboot.py run 105 --seconds 10 --images louislam/uptime-kuma --exec "$(cat tests/image-gate.sh)"
+command -v curl >/dev/null || { echo "NOT TESTED: curl is missing in the clone"; exit 1; }
 R=https://registry-1.docker.io/v2; Z=$(printf 'a%.0s' $(seq 64))
 code() { n=$1; shift; echo "$n $(curl -s -m 20 -o /tmp/o -w '%{http_code} %{size_download} bytes' "$@") [$(head -c 12 /tmp/o | tr -cd '[:print:]')]"; }
 code "allowed image (must work):  " $R/louislam/uptime-kuma/manifests/1

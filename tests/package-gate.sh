@@ -1,5 +1,6 @@
 # Runs INSIDE the clone with --packages on, and tries to misuse the package gate:
 #   python3 -I ghostboot.py run 105 --seconds 10 --packages --exec "$(cat tests/package-gate.sh)"
+command -v curl >/dev/null || { echo "NOT TESTED: curl is missing in the clone"; exit 1; }
 M=http://deb.debian.org/debian
 code() { n=$1; shift; echo "$n $(curl -s -m 15 -o /tmp/o -w '%{http_code} %{size_download} bytes' "$@") [$(head -c 12 /tmp/o | tr -cd '[:print:]')]"; rm -f /tmp/o; }
 code "real file (must work):      " $M/dists/trixie/Release.gpg
